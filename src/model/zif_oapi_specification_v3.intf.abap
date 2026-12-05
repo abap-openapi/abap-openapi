@@ -52,6 +52,7 @@ INTERFACE zif_oapi_specification_v3 PUBLIC.
 
   TYPES: BEGIN OF ty_component_schema,
            name               TYPE string,
+           description        TYPE string,
            abap_name          TYPE string,
            abap_parser_method TYPE string,
            abap_json_method   TYPE string,

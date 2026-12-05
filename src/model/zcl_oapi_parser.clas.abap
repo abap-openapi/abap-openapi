@@ -241,6 +241,7 @@ CLASS zcl_oapi_parser IMPLEMENTATION.
 
     DATA lt_names TYPE string_table.
     DATA lv_name TYPE string.
+    DATA lv_path TYPE string.
     DATA ls_schema LIKE LINE OF rt_schemas.
     DATA lo_names TYPE REF TO zcl_oapi_abap_name.
     CREATE OBJECT lo_names.
@@ -248,10 +249,12 @@ CLASS zcl_oapi_parser IMPLEMENTATION.
     lt_names = mo_json->members( iv_prefix ).
     LOOP AT lt_names INTO lv_name.
       CLEAR ls_schema.
+      lv_path = iv_prefix && zcl_oapi_json=>escape_key( lv_name ).
       ls_schema-name = lv_name.
+      ls_schema-description = mo_json->value_string( lv_path && '/description' ).
       ls_schema-abap_name = lo_names->to_abap_name( ls_schema-name ).
       ls_schema-abap_parser_method = lo_names->to_abap_name( |parse_{ ls_schema-abap_name }| ).
-      ls_schema-schema = parse_schema( iv_prefix && zcl_oapi_json=>escape_key( lv_name ) ).
+      ls_schema-schema = parse_schema( lv_path ).
       APPEND ls_schema TO rt_schemas.
     ENDLOOP.
 
