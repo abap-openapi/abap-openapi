@@ -1,10 +1,28 @@
 CLASS ltcl_parser DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
   PRIVATE SECTION.
     METHODS path_clashes_with_method FOR TESTING RAISING cx_static_check.
+    METHODS schema_descriptions FOR TESTING RAISING cx_static_check.
     METHODS nullable_any_of FOR TESTING RAISING cx_static_check.
 ENDCLASS.
 
 CLASS ltcl_parser IMPLEMENTATION.
+  METHOD schema_descriptions.
+    DATA lo_parser TYPE REF TO zcl_oapi_parser.
+    DATA ls_spec TYPE zif_oapi_specification_v3=>ty_specification.
+    DATA ls_schema LIKE LINE OF ls_spec-components-schemas.
+
+    CREATE OBJECT lo_parser.
+    ls_spec = lo_parser->parse( `{"openapi":"3.0.1","components":{"schemas":{` &&
+      `"Order":{"type":"object","description":"An order.","properties":{"id":{"type":"string","description":"An ID."}}},` &&
+      `"Empty":{"type":"string"}}}}` ).
+    READ TABLE ls_spec-components-schemas INTO ls_schema WITH KEY name = 'Order'.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_equals( act = ls_schema-description exp = 'An order.' ).
+    READ TABLE ls_spec-components-schemas INTO ls_schema WITH KEY name = 'Empty'.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_initial( ls_schema-description ).
+  ENDMETHOD.
+
   METHOD path_clashes_with_method.
 * https://github.com/abap-openapi/abap-openapi/issues/245
 * "/project/{id}" + "delete" and "/project/{id}/delete" must not be mixed up
