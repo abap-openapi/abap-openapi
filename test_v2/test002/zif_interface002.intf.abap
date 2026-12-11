@@ -24,7 +24,7 @@ INTERFACE zif_interface002 PUBLIC.
   METHODS test
     IMPORTING
       operation TYPE string OPTIONAL
-      body TYPE posttestrequest
+      body TYPE posttestrequest OPTIONAL
     RETURNING
       VALUE(return) TYPE r_test
     RAISING

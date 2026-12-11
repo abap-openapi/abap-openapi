@@ -24,7 +24,7 @@ INTERFACE zif_interface026 PUBLIC.
   "! Echo
   METHODS echo
     IMPORTING
-      body TYPE string
+      body TYPE string OPTIONAL
     RETURNING
       VALUE(return) TYPE r_echo
     RAISING

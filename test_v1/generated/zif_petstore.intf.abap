@@ -204,7 +204,7 @@ INTERFACE zif_petstore PUBLIC.
     IMPORTING
       pet_id TYPE i
       additional_metadata TYPE string OPTIONAL
-      body TYPE string
+      body TYPE string OPTIONAL
     RETURNING
       VALUE(return_data) TYPE api_response
     RAISING cx_static_check.
@@ -229,7 +229,7 @@ INTERFACE zif_petstore PUBLIC.
 * Body ref: #/components/schemas/Order
   METHODS place_order
     IMPORTING
-      body TYPE order
+      body TYPE order OPTIONAL
     RETURNING
       VALUE(return_data) TYPE order
     RAISING cx_static_check.
@@ -271,7 +271,7 @@ INTERFACE zif_petstore PUBLIC.
 * Body ref: #/components/schemas/User
   METHODS create_user
     IMPORTING
-      body TYPE user
+      body TYPE user OPTIONAL
     RETURNING
       VALUE(return_data) TYPE user
     RAISING cx_static_check.
@@ -285,7 +285,7 @@ INTERFACE zif_petstore PUBLIC.
 * Body ref: #/components/schemas/bodycreate_users_with_list_i
   METHODS create_users_with_list_input
     IMPORTING
-      body TYPE bodycreate_users_with_list_i
+      body TYPE bodycreate_users_with_list_i OPTIONAL
     RETURNING
       VALUE(return_data) TYPE user
     RAISING cx_static_check.
@@ -339,7 +339,7 @@ INTERFACE zif_petstore PUBLIC.
   METHODS update_user
     IMPORTING
       username TYPE string
-      body TYPE user
+      body TYPE user OPTIONAL
     RAISING cx_static_check.
 
 * DELETE - "Delete user resource."

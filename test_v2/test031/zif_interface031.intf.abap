@@ -30,7 +30,7 @@ INTERFACE zif_interface031 PUBLIC.
          END OF r_create_group.
   METHODS create_group
     IMPORTING
-      body TYPE group
+      body TYPE group OPTIONAL
     RETURNING
       VALUE(return) TYPE r_create_group
     RAISING

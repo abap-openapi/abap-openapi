@@ -33,19 +33,20 @@ INTERFACE zif_oapi_specification_v3 PUBLIC.
   TYPES ty_operation_responses TYPE STANDARD TABLE OF ty_operation_response WITH DEFAULT KEY.
 
   TYPES: BEGIN OF ty_operation,
-           path           TYPE string,
-           method         TYPE string,
-           summary        TYPE string,
-           description    TYPE string,
-           operation_id   TYPE string,
-           deprecated     TYPE abap_bool,
-           abap_name      TYPE string,
-           request_body   TYPE ty_media_type, " only one supported
+           path                  TYPE string,
+           method                TYPE string,
+           summary               TYPE string,
+           description           TYPE string,
+           operation_id          TYPE string,
+           deprecated            TYPE abap_bool,
+           abap_name             TYPE string,
+           request_body_required TYPE abap_bool,
+           request_body          TYPE ty_media_type, " only one supported
           "  body_schema     TYPE REF TO zif_oapi_schema,
           "  body_schema_ref TYPE string,
-           parameters     TYPE ty_parameters,
-           parameters_ref TYPE string_table,
-           responses      TYPE ty_operation_responses,
+           parameters            TYPE ty_parameters,
+           parameters_ref        TYPE string_table,
+           responses             TYPE ty_operation_responses,
          END OF ty_operation.
 
   TYPES ty_operations TYPE STANDARD TABLE OF ty_operation WITH DEFAULT KEY.

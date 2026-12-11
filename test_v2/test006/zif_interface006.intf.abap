@@ -44,7 +44,7 @@ INTERFACE zif_interface006 PUBLIC.
   METHODS test
     IMPORTING
       separator TYPE string OPTIONAL
-      body TYPE posttestrequest
+      body TYPE posttestrequest OPTIONAL
     RETURNING
       VALUE(return) TYPE r_test
     RAISING

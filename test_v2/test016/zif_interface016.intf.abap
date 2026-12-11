@@ -34,7 +34,7 @@ INTERFACE zif_interface016 PUBLIC.
          END OF r_create_dog.
   METHODS create_dog
     IMPORTING
-      body TYPE body_create_dog
+      body TYPE body_create_dog OPTIONAL
     RETURNING
       VALUE(return) TYPE r_create_dog
     RAISING

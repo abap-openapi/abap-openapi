@@ -1051,6 +1051,8 @@ CLASS zcl_oapi_generator_v2 IMPLEMENTATION.
     DATA lv_has_others       TYPE abap_bool.
     DATA lv_has_query     TYPE abap_bool.
     DATA lv_name_mappings TYPE string.
+    DATA lv_body TYPE string.
+    DATA lv_indent TYPE string.
 
     CREATE OBJECT lo_response_name.
     lv_name_mappings = build_name_mappings( ).
@@ -1161,22 +1163,36 @@ CLASS zcl_oapi_generator_v2 IMPLEMENTATION.
         rv_abap = rv_abap && |    mi_client->request->set_content_type( '{ ls_operation-request_body-type }' ).\n|.
       ENDIF.
 
+      CLEAR: lv_body, lv_indent.
+      IF ls_operation-request_body_required = abap_false.
+        lv_indent = |  |.
+      ENDIF.
       IF ls_operation-request_body-schema IS NOT INITIAL.
         CASE ls_operation-request_body-schema->get_simple_type( ).
           WHEN 'xstring'.
-            rv_abap = rv_abap && |    mi_client->request->set_data( body ).\n|.
+            lv_body = |{ lv_indent }    mi_client->request->set_data( body ).\n|.
           WHEN 'string'.
-            rv_abap = rv_abap && |    mi_client->request->set_cdata( body ).\n|.
+            lv_body = |{ lv_indent }    mi_client->request->set_cdata( body ).\n|.
         ENDCASE.
       ELSEIF ls_operation-request_body-schema_ref IS NOT INITIAL
           AND ls_operation-request_body-type = 'application/json'.
 * this does make some assumptions on the names in the openapi, it should work for every case, eventually,
-        rv_abap = rv_abap &&
-          |    mi_client->request->set_cdata( /ui2/cl_json=>serialize(\n| &&
-          |      data          = body\n| &&
-          |      ts_as_iso8601 = abap_true\n| &&
-          |      pretty_name   = { ms_input-pretty_name }\n| &&
-          |      name_mappings = mt_name_mappings ) ).\n|.
+        lv_body =
+          |{ lv_indent }    mi_client->request->set_cdata( /ui2/cl_json=>serialize(\n| &&
+          |{ lv_indent }      data          = body\n| &&
+          |{ lv_indent }      ts_as_iso8601 = abap_true\n| &&
+          |{ lv_indent }      pretty_name   = { ms_input-pretty_name }\n| &&
+          |{ lv_indent }      name_mappings = mt_name_mappings ) ).\n|.
+      ENDIF.
+      IF lv_body IS NOT INITIAL.
+        IF ls_operation-request_body_required = abap_false.
+          rv_abap = rv_abap && |    IF body IS SUPPLIED.\n| &&
+            lv_body && |    ELSE.\n| &&
+            |      mi_client->request->set_cdata( '' ).\n| &&
+            |    ENDIF.\n|.
+        ELSE.
+          rv_abap = rv_abap && lv_body.
+        ENDIF.
       ENDIF.
 
       rv_abap = rv_abap &&
@@ -1358,11 +1374,16 @@ CLASS zcl_oapi_generator_v2 IMPLEMENTATION.
       APPEND lv_str TO lt_list.
     ENDLOOP.
 
+    CLEAR lv_str.
     IF is_operation-request_body-schema_ref IS NOT INITIAL.
       lv_str = |      body TYPE { find_schema( is_operation-request_body-schema_ref )-abap_name }|.
-      APPEND lv_str TO lt_list.
     ELSEIF is_operation-request_body-schema IS NOT INITIAL.
       lv_str = |      body TYPE { is_operation-request_body-schema->get_simple_type( ) }|.
+    ENDIF.
+    IF lv_str IS NOT INITIAL.
+      IF is_operation-request_body_required = abap_false.
+        lv_str = lv_str && | OPTIONAL|.
+      ENDIF.
       APPEND lv_str TO lt_list.
     ENDIF.
 

@@ -337,6 +337,7 @@ CLASS zcl_oapi_parser IMPLEMENTATION.
         ENDIF.
 
         CLEAR ls_operation-request_body.
+        ls_operation-request_body_required = mo_json->value_boolean( lv_prefix && '/requestBody/required' ).
         lt_contents = mo_json->members( lv_prefix && '/requestBody/content/' ).
         IF lines( lt_contents ) > 0.
           " only one content body currently supported

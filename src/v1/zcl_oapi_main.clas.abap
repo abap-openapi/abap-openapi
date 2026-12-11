@@ -412,6 +412,7 @@ CLASS zcl_oapi_main IMPLEMENTATION.
     DATA ls_response LIKE LINE OF is_operation-responses.
     DATA ls_content LIKE LINE OF ls_response-content.
     DATA lv_value TYPE string.
+    DATA lv_body TYPE string.
     DATA ls_schema TYPE zif_oapi_specification_v3=>ty_component_schema.
 
     rv_abap =
@@ -455,9 +456,19 @@ CLASS zcl_oapi_main IMPLEMENTATION.
     ENDLOOP.
 
     IF is_operation-request_body-schema_ref IS NOT INITIAL.
-      rv_abap = rv_abap && abap_schema_to_json( is_operation-request_body-schema_ref ).
+      lv_body = abap_schema_to_json( is_operation-request_body-schema_ref ).
     ELSEIF is_operation-request_body-schema IS NOT INITIAL AND is_operation-request_body-schema->type = 'string'.
-      rv_abap = rv_abap && |    mi_client->request->set_cdata( body ).\n|.
+      lv_body = |    mi_client->request->set_cdata( body ).\n|.
+    ENDIF.
+    IF lv_body IS NOT INITIAL.
+      IF is_operation-request_body_required = abap_false AND lv_body(1) <> '*'.
+        rv_abap = rv_abap && |    IF body IS SUPPLIED.\n| &&
+          |  | && lv_body && |    ELSE.\n| &&
+          |      mi_client->request->set_cdata( '' ).\n| &&
+          |    ENDIF.\n|.
+      ELSE.
+        rv_abap = rv_abap && lv_body.
+      ENDIF.
     ENDIF.
 
     rv_abap = rv_abap &&
@@ -545,6 +556,7 @@ CLASS zcl_oapi_main IMPLEMENTATION.
     DATA lv_type TYPE string.
     DATA lv_text TYPE string.
     DATA lv_default TYPE string.
+    DATA lv_optional TYPE string.
 
     LOOP AT is_operation-parameters INTO ls_parameter.
       IF ls_parameter-schema IS NOT INITIAL.
@@ -581,6 +593,9 @@ CLASS zcl_oapi_main IMPLEMENTATION.
                                  sep = |\n| ).
     ENDIF.
 
+    IF is_operation-request_body_required = abap_false.
+      lv_optional = | OPTIONAL|.
+    ENDIF.
     IF is_operation-request_body-schema_ref IS NOT INITIAL.
       ls_schema = find_schema( is_operation-request_body-schema_ref ).
       IF ls_schema IS NOT INITIAL.
@@ -588,14 +603,14 @@ CLASS zcl_oapi_main IMPLEMENTATION.
           lv_text = lv_text && |\n|.
         ENDIF.
         lv_text = lv_text &&
-          |      body TYPE { ls_schema-abap_name }|.
+          |      body TYPE { ls_schema-abap_name }{ lv_optional }|.
       ENDIF.
     ELSEIF is_operation-request_body-schema IS NOT INITIAL AND is_operation-request_body-schema->type = 'string'.
       IF lv_text IS NOT INITIAL.
         lv_text = lv_text && |\n|.
       ENDIF.
       lv_text = lv_text &&
-        |      body TYPE string|.
+        |      body TYPE string{ lv_optional }|.
     ENDIF.
 
     IF lv_text IS NOT INITIAL.
