@@ -117,7 +117,11 @@ CLASS zcl_client026 IMPLEMENTATION.
         value = ls_header-value ).
     ENDLOOP.
     mi_client->request->set_content_type( 'application/json' ).
-    mi_client->request->set_cdata( body ).
+    IF body IS SUPPLIED.
+      mi_client->request->set_cdata( body ).
+    ELSE.
+      mi_client->request->set_cdata( '' ).
+    ENDIF.
     mi_client->send( mv_timeout ).
     mi_client->receive(
       EXCEPTIONS

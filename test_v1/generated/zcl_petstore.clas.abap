@@ -311,7 +311,11 @@ CLASS zcl_petstore IMPLEMENTATION.
     ENDIF.
     mi_client->request->set_method( 'POST' ).
     mi_client->request->set_header_field( name = '~request_uri' value = lv_uri ).
-    mi_client->request->set_cdata( body ).
+    IF body IS SUPPLIED.
+      mi_client->request->set_cdata( body ).
+    ELSE.
+      mi_client->request->set_cdata( '' ).
+    ENDIF.
     lv_code = send_receive( ).
     WRITE / lv_code.
     CASE lv_code.
@@ -435,7 +439,11 @@ CLASS zcl_petstore IMPLEMENTATION.
     DATA lv_uri TYPE string VALUE '/api/v3/user/createWithList'.
     mi_client->request->set_method( 'POST' ).
     mi_client->request->set_header_field( name = '~request_uri' value = lv_uri ).
-    mi_client->request->set_cdata( json_create_users_with_list_( body ) ).
+    IF body IS SUPPLIED.
+      mi_client->request->set_cdata( json_create_users_with_list_( body ) ).
+    ELSE.
+      mi_client->request->set_cdata( '' ).
+    ENDIF.
     lv_code = send_receive( ).
     WRITE / lv_code.
     CASE lv_code.

@@ -13,7 +13,7 @@ INTERFACE zif_interface010 PUBLIC.
          END OF r_create_user.
   METHODS create_user
     IMPORTING
-      body TYPE string
+      body TYPE string OPTIONAL
     RETURNING
       VALUE(return) TYPE r_create_user
     RAISING

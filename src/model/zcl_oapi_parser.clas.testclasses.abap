@@ -1,6 +1,7 @@
 CLASS ltcl_parser DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
   PRIVATE SECTION.
     METHODS path_clashes_with_method FOR TESTING RAISING cx_static_check.
+    METHODS request_body_required FOR TESTING RAISING cx_static_check.
     METHODS nullable_any_of FOR TESTING RAISING cx_static_check.
 ENDCLASS.
 
@@ -46,6 +47,31 @@ CLASS ltcl_parser IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = lines( ls_operation-responses )
       exp = 1 ).
+  ENDMETHOD.
+
+  METHOD request_body_required.
+    DATA lo_parser TYPE REF TO zcl_oapi_parser.
+    DATA ls_spec TYPE zif_oapi_specification_v3=>ty_specification.
+    DATA ls_operation LIKE LINE OF ls_spec-operations.
+    DATA lv_json TYPE string.
+
+    lv_json = `{"openapi":"3.0.0","info":{"title":"t","version":"1"},"paths":{` &&
+      `"/a":{"post":{"requestBody":{"required":true},"responses":{}}},` &&
+      `"/b":{"post":{"requestBody":{"required":false},"responses":{}}},` &&
+      `"/c":{"post":{"requestBody":{},"responses":{}}}}}`.
+
+    CREATE OBJECT lo_parser.
+    ls_spec = lo_parser->parse( lv_json ).
+    READ TABLE ls_spec-operations INTO ls_operation WITH KEY path = '/a'.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_equals( act = ls_operation-request_body_required exp = abap_true ).
+    READ TABLE ls_spec-operations INTO ls_operation WITH KEY path = '/b'.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_equals( act = ls_operation-request_body_required exp = abap_false ).
+    READ TABLE ls_spec-operations INTO ls_operation WITH KEY path = '/c'.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_equals( act = ls_operation-request_body_required exp = abap_false ).
+    cl_abap_unit_assert=>assert_equals( act = lines( ls_spec-operations ) exp = 3 ).
   ENDMETHOD.
 
   METHOD nullable_any_of.
